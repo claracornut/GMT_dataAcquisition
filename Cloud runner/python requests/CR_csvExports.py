@@ -13,8 +13,8 @@ import pandas as pd
 # =============================================================================
 
 API_BASE_URL = "https://api.green-coding.io"
-API_TOKEN = os.getenv("GMT_TOKEN")  # Set your token as an environment variable
-HEADERS = {"X-Token": API_TOKEN} if API_TOKEN else {}
+GMT_TOKEN = "" 
+HEADERS = {"X-Token": GMT_TOKEN} if GMT_TOKEN else {}
 
 REPOSITORIES = [
     "https://github.com/claracornut/GMTytbAdGuard",
@@ -288,7 +288,7 @@ def export_coefficients_of_variation(df_detail):
 # =============================================================================
 
 def main():
-    if not API_TOKEN:
+    if not GMT_TOKEN:
         raise ValueError(
             "API token not found. Please set the GMT_TOKEN environment variable."
         )
