@@ -283,6 +283,61 @@ def export_coefficients_of_variation(df_detail):
     print(df_cv[["category", "valid_runs", "cv_cpu_energy_rapl_msr_component"]])
 
 
+def export_coefficients_of_variation_per_second(df_detail):
+    """
+    Export coefficients of variation normalized by video duration.
+    """
+    df_cv_per_s = (
+        df_detail.groupby("name")
+        .agg(
+            valid_runs=("run_id", "count"),
+            cv_duration_video_s=(
+                "duration_video_s",
+                lambda x: x.std() / x.mean() if x.mean() > 0 else None
+            ),
+            **{
+                f"cv_per_s_{metric}": (
+                    f"{metric}_per_s",
+                    lambda x: x.std() / x.mean() if x.mean() > 0 else None
+                )
+
+                for metric in METRICS
+            }
+        )
+        .reset_index()
+        .rename(columns={"name": "category"})
+    )
+
+    df_cv_per_s.to_csv("CR_cv_per_second_video_only.csv", index=False)
+    print(f"Normalized coefficients of variation exported: {len(df_cv_per_s)} categories")
+    print(df_cv_per_s[["category", "valid_runs", "cv_per_s_cpu_energy_rapl_msr_component"]])
+
+
+
+def export_standard_deviations_per_second(df_detail):
+    """
+    Export standard deviation values normalized by video duration.
+    """
+    df_sd_per_s = (
+        df_detail.groupby("name")
+        .agg(
+            valid_runs=("run_id", "count"),
+            sd_duration_video_s=("duration_video_s", "std"),
+            **{
+                f"sd_per_s_{metric}": (f"{metric}_per_s", "std")
+                for metric in METRICS
+            }
+        )
+        .reset_index()
+        .rename(columns={"name": "category"})
+    )
+
+    df_sd_per_s.to_csv("CR_standard_deviations_per_second_video_only.csv", index=False)
+    print(f"Normalized standard deviation values exported: {len(df_sd_per_s)} categories")
+    print(df_sd_per_s[["category", "valid_runs", "sd_per_s_cpu_energy_rapl_msr_component"]])
+
+
+
 # =============================================================================
 # Main
 # =============================================================================
@@ -314,6 +369,8 @@ def main():
     export_standard_deviations(df_detail)
     export_means_per_second(df_detail)
     export_coefficients_of_variation(df_detail)
+    export_standard_deviations_per_second(df_detail)
+    export_coefficients_of_variation_per_second(df_detail)
 
 
 if __name__ == "__main__":
